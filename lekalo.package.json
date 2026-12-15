@@ -6,5 +6,16 @@
   "files": [
     "contracts/schemas.json"
   ],
-  "rules": "contracts/schemas.json"
+  "rules": "contracts/schemas.json",
+  "compatibility": {
+    "runtimes": [
+      {
+        "id": "lekalo-typescript",
+        "version": ">=0.2.0, <1.0.0"
+      }
+    ],
+    "bindings": [
+      "typescript.exported-factories/v1"
+    ]
+  }
 }

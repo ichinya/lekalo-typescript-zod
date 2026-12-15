@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: ichinya/lekalo-adapter-sdk/.github/actions/stage-host-tests@ebe6ce17bd948d52850fb1a600e07a1ddbee7062
         with:
-          host: 9eb07ce8f21f96a9a160d382ac6280b9fa0fbcbe
+          host: 175485a1b71bc61e18cfbd0ad72531e74ec52bad
       - name: Provision pinned external integration packages
         run: node scripts/external-tool.mjs --provision
       - name: Use physical temporary paths for synthetic project fixtures
@@ -90,7 +90,7 @@ jobs:
           node "$adapter/build.mjs"
           node "$LEKALO_TYPESCRIPT_ROOT/scripts/regen-adapter-manifest.mjs"
       - name: Run the Zod generator suite (issue #45)
-        run: node scripts/test-node-zod-gen.mjs
+        run: node scripts/external-tool.mjs lekalo-typescript-zod scripts/test-node-zod-gen.mjs
       - name: Verify the generation artifact against the conformance battery (issue #45)
         run: |
           set -euo pipefail
