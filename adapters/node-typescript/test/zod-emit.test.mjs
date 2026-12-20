@@ -465,3 +465,22 @@ test("generated modules typecheck cleanly under the pinned typescript", async ()
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("integer scalar base emits z.number().int()", () => {
+  const ir = {
+    contract: "dev.lekalo.ir@1.3.6",
+    modelVersion: "1.3.6",
+    modules: [{ id: "game", kind: "module", version: 1 }],
+    definitions: [
+      { id: "game.rubles", kind: "scalar", base: "integer", version: 1 },
+    ],
+  };
+  const files = emitFiles({
+    modules: mapProject(ir).modules,
+    ...CONTEXT,
+    irIdentity: "dev.lekalo.ir@1.3.6",
+  });
+  const game = files.find((file) => file.path.endsWith("/game.ts"));
+  assert.ok(game, "game.ts emitted");
+  assert.match(game.text, /export const GameRublesSchema = z\.number\(\)\.int\(\);/);
+});
