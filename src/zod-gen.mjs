@@ -21,6 +21,7 @@ import { canonicalJson, emitFiles, sha256 } from "./zod-emit.mjs";
 import {
   DEFAULT_POLICY,
   IR_IDENTITY,
+  SUPPORTED_IR_IDENTITIES,
   ZOD_DIR,
   mapProject,
 } from "./zod-map.mjs";
@@ -41,7 +42,7 @@ export const descriptor = {
   version: ZOD_EXTENSION_VERSION,
   operations: ["generate", "verify"],
   namedCapabilities: { "generate.zod": "full" },
-  acceptedIrVersions: ["0.2.16"],
+  acceptedIrVersions: ["0.2.16", "0.8.0", "1.3.6"],
   writeScopes: ZOD_WRITE_SCOPES,
   invoke: (context) => zodOperation(context),
 };
@@ -67,7 +68,7 @@ export function zodOperation(context) {
       return { state: "failed", diagnostics: [{ reason: ir.refusal }] };
     }
     const inputDigest = sha256(ir.text);
-    if (ir.document.contract !== IR_IDENTITY) {
+    if (!SUPPORTED_IR_IDENTITIES.includes(ir.document.contract)) {
       return {
         state: "failed",
         diagnostics: [{ reason: "ir-version-unsupported" }],
@@ -78,7 +79,7 @@ export function zodOperation(context) {
       modules: mapped.modules,
       inputDigest,
       adapterVersion: ZOD_EXTENSION_VERSION,
-      irIdentity: IR_IDENTITY,
+      irIdentity: ir.document.contract,
     });
     const byteFiles = files.map((emitted) => ({
       path: emitted.path,

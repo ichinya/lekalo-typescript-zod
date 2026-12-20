@@ -423,9 +423,18 @@ test("the strip policy relaxes strict objects", () => {
 // Unsupported-construct classification (AC-4).
 // ---------------------------------------------------------------------------
 
-test("unknown scalar bases classify as unsupported findings", () => {
+test("integer scalar base maps to integer schema AST node", () => {
   const { modules, findings } = mapProject(
     project([{ id: "planner.count", kind: "scalar", base: "integer" }]),
+  );
+  assert.equal(findings.length, 0);
+  assert.equal(modules.length, 1);
+  assert.deepEqual(modules[0].declarations[0].expr, { k: "integer" });
+});
+
+test("unknown scalar bases classify as unsupported findings", () => {
+  const { modules, findings } = mapProject(
+    project([{ id: "planner.count", kind: "scalar", base: "bigint" }]),
   );
   assert.equal(modules.length, 0);
   assert.deepEqual(findings, [

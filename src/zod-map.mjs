@@ -41,8 +41,15 @@
  */
 export const MAP_CONTRACT = "lekalo/zod-map/v0.3.2";
 
-/** The sole IR contract this mapper accepts. */
+/** The baseline IR contract this mapper accepts. */
 export const IR_IDENTITY = "dev.lekalo.ir@0.2.16";
+
+/** All IR contracts admitted by this mapper (including Model 1.3.6 `base: integer`). */
+export const SUPPORTED_IR_IDENTITIES = deepFreeze([
+  "dev.lekalo.ir@0.2.16",
+  "dev.lekalo.ir@0.8.0",
+  "dev.lekalo.ir@1.3.6",
+]);
 
 /** The logical output directory of the generated Zod modules. */
 export const ZOD_DIR = "src/generated/node-typescript/zod";
@@ -415,6 +422,8 @@ function scalarExpr(base, policy) {
       return { k: "string" };
     case "number":
       return { k: "number" };
+    case "integer":
+      return { k: "integer" };
     case "boolean":
       return { k: "boolean" };
     case "date":

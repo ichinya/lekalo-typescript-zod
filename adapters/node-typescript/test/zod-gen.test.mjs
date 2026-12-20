@@ -102,7 +102,7 @@ test("the descriptor validates and declares the full zod capability", () => {
   assert.equal(validated.id, "zod-schema-generator");
   assert.deepEqual(validated.operations, ["generate", "verify"]);
   assert.deepEqual(validated.namedCapabilities, { "generate.zod": "full" });
-  assert.deepEqual(validated.acceptedIrVersions, ["0.2.16"]);
+  assert.deepEqual(validated.acceptedIrVersions, ["0.2.16", "0.8.0", "1.3.6"]);
   assert.deepEqual(validated.writeScopes, [`${ZOD_DIR}/**`]);
 });
 
@@ -116,6 +116,7 @@ test("describe with the bound profile advertises generate, verify, and the write
     assert.equal(capabilities.capabilities["generate.zod"], "full");
     assert.deepEqual(capabilities.write_scopes, [`${ZOD_DIR}/**`]);
     assert.ok(capabilities.ir_versions.includes("0.2.16"));
+    assert.ok(capabilities.ir_versions.includes("1.3.6"));
   } finally {
     box.close();
   }
@@ -322,6 +323,36 @@ test("a malformed policy document outside the read roots resolves to defaults", 
     const kernel = kernelFor(box.dir);
     const { response } = dispatch(kernel, request("generate", { dry_run: true }));
     assert.equal(response.status, "ok");
+  } finally {
+    box.close();
+  }
+});
+
+test("generate accepts dev.lekalo.ir@1.3.6 with integer scalar base", () => {
+  const box = sandbox("ir136", MATRIX_IR);
+  try {
+    const ir136 = {
+      contract: "dev.lekalo.ir@1.3.6",
+      modelVersion: "1.3.6",
+      modules: [{ id: "game", kind: "module", version: 1 }],
+      definitions: [
+        { id: "game.rubles", kind: "scalar", base: "integer", version: 1 },
+      ],
+    };
+    writeFileSync(
+      join(box.dir, ".lekalo", "cache", "ir", "planner.json"),
+      JSON.stringify(ir136),
+    );
+    const kernel = kernelFor(box.dir);
+    const planned = dispatch(kernel, request("generate", { dry_run: true })).response;
+    assert.equal(planned.status, "ok", JSON.stringify(planned));
+    const applied = dispatch(
+      kernel,
+      request("generate", { dry_run: false, plan_id: planned.evidence.plan_id }),
+    ).response;
+    assert.equal(applied.status, "ok", JSON.stringify(applied));
+    const emitted = readFileSync(join(box.dir, ZOD_DIR, "game.ts"), "utf8");
+    assert.match(emitted, /export const GameRublesSchema = z\.number\(\)\.int\(\);/);
   } finally {
     box.close();
   }

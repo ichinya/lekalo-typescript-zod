@@ -480,6 +480,8 @@ function renderExpr(expr, indent) {
       return `z.string()`;
     case "number":
       return `z.number().finite()`;
+    case "integer":
+      return `z.number().int()`;
     case "boolean":
       return `z.boolean()`;
     case "dateString":
