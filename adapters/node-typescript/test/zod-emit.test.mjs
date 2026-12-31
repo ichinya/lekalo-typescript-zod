@@ -190,6 +190,31 @@ function byteLength(text) {
   return Buffer.byteLength(text, "utf8");
 }
 
+test("colliding PascalCase exports retain both declarations and their references", () => {
+  const definitions = [
+    { id: "billing.line_item", kind: "scalar", base: "string" },
+    { id: "billing_line.item", kind: "scalar", base: "boolean" },
+    { id: "billing_line.order", kind: "value-object", fields: [
+      { name: "description", type: { ref: "billing.line_item" }, required: true },
+      { name: "active", type: { ref: "billing_line.item" }, required: true },
+    ] },
+  ];
+  const generate = (defs) => emitFiles({ modules: mapProject({ definitions: defs }).modules, ...CONTEXT });
+  const files = generate(definitions);
+  assert.deepEqual(files, generate([...definitions].reverse()));
+  const { text } = files.find((file) => file.path.endsWith("/billing.ts"));
+  const { map } = files.find((file) => file.path.endsWith("/billing.map.json"));
+  const byId = new Map(map.declarations.map((d) => [d.id, d.export]));
+  assert.equal(byId.size, 3);
+  const description = byId.get("billing.line_item");
+  const active = byId.get("billing_line.item");
+  assert.notEqual(description, active);
+  assert.ok(text.includes(`export const ${description} = z.string()`));
+  assert.ok(text.includes(`export const ${active} = z.boolean()`));
+  assert.ok(text.includes(`"description": ${description},`));
+  assert.ok(text.includes(`"active": ${active},`));
+});
+
 test("merged groups attribute colliding paths first-wins and owner agrees with the root entry", () => {
   // alpha + beta merge into one emission group (beta references alpha),
   // and both modules carry colliding leaf names.
